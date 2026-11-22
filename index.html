@@ -1,0 +1,1255 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kalkulator kredytowy</title>
+<meta name="description" content="Darmowy kalkulator kredytu: harmonogram spłat, raty stałe i malejące, nadpłaty ze skróceniem okresu lub obniżeniem raty. Sprawdź, ile zaoszczędzisz na odsetkach.">
+<link rel="canonical" href="https://wkm.io/loan-calc/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://wkm.io/loan-calc/">
+<meta property="og:title" content="Kalkulator kredytowy – raty, harmonogram i nadpłaty">
+<meta property="og:description" content="Oszacuj wysokość rat i kosztów kredytu. Policz oszczędności przy nadpłacaniu: skrócenie okresu albo niższa rata.">
+<meta property="og:image" content="https://wkm.io/loan-calc/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kalkulator kredytowy: parametry kredytu, podsumowanie kosztów i wykresy spłaty">
+<meta property="og:locale" content="pl_PL">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #eceff4;
+  --surface: #f7f8fb;
+  --surface-2: #e5e9f0;
+  --border: #d8dee9;
+  --text: #2e3440;
+  --muted: #4c566a;
+  --faint: #7b8598;
+  --accent: #5e81ac;
+  --accent-ink: #ffffff;
+  --edit-bg: #ebcb8b33;
+  --edit-border: #d08770;
+  --good: #4f7a3a;
+  --c-capital: #3b72c4;
+  --c-interest: #d5692e;
+  --c-base: #8a93a5;
+  --grid: #d8dee9;
+  --shadow: 0 1px 2px #2e344014;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #242933;
+    --surface: #2e3440;
+    --surface-2: #3b4252;
+    --border: #434c5e;
+    --text: #eceff4;
+    --muted: #c4cad6;
+    --faint: #8e98ab;
+    --accent: #88c0d0;
+    --accent-ink: #2e3440;
+    --edit-bg: #ebcb8b26;
+    --edit-border: #ebcb8b;
+    --good: #a3be8c;
+    --c-capital: #5b95e6;
+    --c-interest: #d4743a;
+    --c-base: #7b8598;
+    --grid: #3b4252;
+    --shadow: none;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #242933;
+  --surface: #2e3440;
+  --surface-2: #3b4252;
+  --border: #434c5e;
+  --text: #eceff4;
+  --muted: #c4cad6;
+  --faint: #8e98ab;
+  --accent: #88c0d0;
+  --accent-ink: #2e3440;
+  --edit-bg: #ebcb8b26;
+  --edit-border: #ebcb8b;
+  --good: #a3be8c;
+  --c-capital: #5b95e6;
+  --c-interest: #d4743a;
+  --c-base: #7b8598;
+  --grid: #3b4252;
+  --shadow: none;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 300 17px/1.5 "Noto Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+b, strong, th, h1, h2, h3 { font-weight: 600; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 16px 16px 48px; }
+
+/* top bar */
+.topbar { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.topbar select, .btn {
+  font: inherit; font-size: 14px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 5px 10px; border-radius: 6px; cursor: pointer;
+}
+.btn:hover, .topbar select:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn:disabled { opacity: .45; cursor: default; }
+
+header.hero { text-align: center; margin: 8px 0 20px; }
+header.hero h1 { font-size: clamp(28px, 5vw, 40px); margin: 0 0 4px; letter-spacing: -.01em; }
+header.hero p { margin: 0; color: var(--muted); font-size: clamp(15px, 2.4vw, 19px); }
+
+hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
+
+.desc { font-size: 19px; font-weight: 400; margin: 0 0 14px; text-wrap: balance; }
+
+/* inputs */
+.inputs {
+  display: grid; gap: 12px 14px;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+.field label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 4px; font-weight: 400; }
+.field .hint { font-size: 12.5px; color: var(--faint); margin-top: 3px; min-height: 1em; }
+.field input, .field select {
+  width: 100%; font: inherit; font-weight: 400; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+  padding: 7px 10px; min-height: 40px;
+}
+.field input:focus, .field select:focus, td input:focus {
+  outline: 2px solid var(--accent); outline-offset: -1px; border-color: var(--accent);
+}
+.field input.invalid { border-color: #bf616a; outline-color: #bf616a; }
+.with-unit { position: relative; }
+.with-unit input { padding-right: 46px; }
+.with-unit .unit {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  color: var(--faint); font-size: 14px; pointer-events: none;
+}
+
+/* stat cards */
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 16px; box-shadow: var(--shadow);
+}
+.card .k { font-size: 13.5px; color: var(--muted); font-weight: 400; }
+.card .v { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .s { font-size: 13.5px; color: var(--muted); }
+.card.good .v { color: var(--good); }
+.card.dim .v { color: var(--faint); font-weight: 400; font-size: 18px; padding: 4px 0; }
+
+.summary { margin: 14px 0 0; font-size: 16px; color: var(--muted); }
+
+/* charts */
+.charts { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); }
+.chart {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px 8px; position: relative; box-shadow: var(--shadow); min-width: 0;
+}
+.chart h3 { margin: 0; font-size: 15.5px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 4px 0 6px; min-height: 19px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.legend i.sq { height: 10px; width: 10px; border-radius: 2px; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--c-base) 0 4px, transparent 4px 7px) !important; }
+.chart svg { display: block; width: 100%; height: 240px; overflow: visible; touch-action: pan-y; }
+.chart .axis text { fill: var(--faint); font-size: 11px; font-family: inherit; }
+.chart .grid line { stroke: var(--grid); stroke-width: 1; }
+.chart .baseline-axis { stroke: var(--faint); stroke-width: 1; }
+.l-actual { fill: none; stroke: var(--c-capital); stroke-width: 2; stroke-linejoin: round; }
+.a-actual { fill: var(--c-capital); opacity: .12; }
+.l-base { fill: none; stroke: var(--c-base); stroke-width: 2; stroke-dasharray: 5 4; }
+.b-capital { fill: var(--c-capital); }
+.b-interest { fill: var(--c-interest); }
+.bar-hit { fill: transparent; }
+.bar-group.hover .b-capital, .bar-group.hover .b-interest { filter: brightness(1.12); }
+.crosshair { stroke: var(--faint); stroke-width: 1; }
+.dot { stroke: var(--surface); stroke-width: 2; }
+.dot.actual { fill: var(--c-capital); }
+.dot.base { fill: var(--c-base); }
+.tooltip {
+  position: absolute; pointer-events: none; z-index: 5;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; font-size: 13px; line-height: 1.45;
+  box-shadow: 0 4px 14px #0000002a; white-space: nowrap; display: none;
+  font-variant-numeric: tabular-nums;
+}
+.tooltip .t { font-weight: 600; margin-bottom: 2px; }
+.tooltip .r { display: flex; justify-content: space-between; gap: 14px; }
+.tooltip .r span:first-child { color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.tooltip i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+/* schedule */
+.sched-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 8px; }
+.sched-head h2 { margin: 0; font-size: 21px; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; font-size: 14px; border: 0; background: var(--surface); color: var(--text); padding: 5px 11px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.tip { font-size: 13.5px; color: var(--muted); margin: 0 0 10px; }
+.table-wrap {
+  max-height: 560px; overflow: auto; border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); box-shadow: var(--shadow);
+}
+table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 10px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); }
+th {
+  position: sticky; top: 0; z-index: 2; background: var(--surface-2); font-size: 13.5px;
+  cursor: help; vertical-align: bottom; text-decoration: underline dotted var(--faint); text-underline-offset: 3px;
+}
+th:first-child, td:first-child { text-align: left; }
+td.num-col { color: var(--muted); }
+td.num-col small { display: block; font-size: 11.5px; color: var(--faint); line-height: 1.1; }
+tbody tr:hover td { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+tbody tr.year-end td { border-bottom-color: var(--faint); }
+td.ed { padding: 2px 4px; }
+/* align editable-column headers with the input's right edge (× button = 18px + 2px gap + 4px cell padding) */
+th.ed-h { padding-right: 24px; }
+td.ed .cell { display: flex; align-items: center; gap: 2px; justify-content: flex-end; }
+td input {
+  width: 112px; font: inherit; text-align: right; color: var(--text);
+  background: transparent; border: 1px solid var(--border); border-radius: 5px; padding: 3px 7px;
+  font-variant-numeric: tabular-nums;
+}
+td input::placeholder { color: var(--faint); opacity: 1; }
+td input.explicit { background: var(--edit-bg); border-color: var(--edit-border); font-weight: 600; }
+.x {
+  border: 0; background: none; color: var(--faint); cursor: pointer; font-size: 15px; line-height: 1;
+  width: 18px; height: 22px; padding: 0; visibility: hidden;
+}
+.x.on { visibility: visible; }
+.x:hover { color: #bf616a; }
+td.strong { font-weight: 600; }
+td.changed { color: var(--good); }
+.empty { padding: 30px; text-align: center; color: var(--muted); }
+
+.foot { margin-top: 26px; font-size: 13px; color: var(--faint); text-align: center; }
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: var(--bg); padding: 8px 16px; border-radius: 8px; font-size: 14px;
+  opacity: 0; transition: .2s; pointer-events: none; z-index: 10;
+}
+.toast.show { opacity: 1; transform: translateX(-50%); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .desc { font-size: 17px; }
+  .card .v { font-size: 21px; }
+  .chart svg { height: 200px; }
+}
+@media print {
+  .topbar, .tools, .tip, .x { display: none !important; }
+  .table-wrap { max-height: none; overflow: visible; }
+  td input { border: 0; }
+  body { background: #fff; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <select id="lang" aria-label="Language">
+      <option value="pl">PL 🇵🇱</option>
+      <option value="en">EN 🇬🇧</option>
+    </select>
+    <select id="curr" aria-label="Currency">
+      <option value="pln">PLN</option>
+      <option value="eur">€</option>
+      <option value="usd">$</option>
+      <option value="gbp">£</option>
+    </select>
+    <select id="theme" aria-label="Theme">
+      <option value="auto" data-i18n="theme_auto"></option>
+      <option value="light" data-i18n="theme_light"></option>
+      <option value="dark" data-i18n="theme_dark"></option>
+    </select>
+    <button class="btn primary" id="share" data-i18n="share"></button>
+  </div>
+
+  <header class="hero">
+    <h1 data-i18n="title"></h1>
+    <p data-i18n="subtitle"></p>
+  </header>
+
+  <hr>
+
+  <p class="desc" id="desc"></p>
+
+  <div class="inputs">
+    <div class="field">
+      <label for="amount" data-i18n="amount"></label>
+      <div class="with-unit"><input id="amount" inputmode="decimal" autocomplete="off"><span class="unit" id="amountUnit"></span></div>
+      <div class="hint" data-i18n="arrows_hint"></div>
+    </div>
+    <div class="field">
+      <label for="interest" data-i18n="interest"></label>
+      <div class="with-unit"><input id="interest" inputmode="decimal" autocomplete="off"><span class="unit">%</span></div>
+      <div class="hint" id="interestHint"></div>
+    </div>
+    <div class="field">
+      <label for="count" data-i18n="count"></label>
+      <input id="count" inputmode="numeric" autocomplete="off">
+      <div class="hint" id="countHint"></div>
+    </div>
+    <div class="field">
+      <label for="type" data-i18n="payment_type"></label>
+      <select id="type">
+        <option value="fixed" data-i18n="fixed"></option>
+        <option value="decreasing" data-i18n="decreasing"></option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="effect" data-i18n="overpayment_effect"></label>
+      <select id="effect">
+        <option value="lower" data-i18n="lower"></option>
+        <option value="shorter" data-i18n="shorter"></option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="start" data-i18n="start"></label>
+      <input id="start" type="month" placeholder="YYYY-MM">
+      <div class="hint" data-i18n="start_hint"></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="cards" id="cards"></div>
+  <p class="summary" id="summary"></p>
+
+  <hr>
+
+  <div class="charts">
+    <div class="chart" id="chartBalance">
+      <h3 data-i18n="chart_balance"></h3>
+      <div class="legend" id="legendBalance"></div>
+      <svg role="img" aria-labelledby="chartBalanceDesc"></svg>
+      <span class="sr" id="chartBalanceDesc" data-i18n="chart_balance"></span>
+      <div class="tooltip"></div>
+    </div>
+    <div class="chart" id="chartStructure">
+      <h3 id="structureTitle"></h3>
+      <div class="legend" id="legendStructure"></div>
+      <svg role="img" aria-labelledby="structureTitle"></svg>
+      <div class="tooltip"></div>
+    </div>
+  </div>
+
+  <hr>
+
+  <div class="sched-head">
+    <h2 data-i18n="schedule"></h2>
+    <div class="tools">
+      <div class="seg" role="group">
+        <button id="viewMonthly" data-i18n="view_monthly"></button>
+        <button id="viewYearly" data-i18n="view_yearly"></button>
+      </div>
+      <button class="btn" id="clearEdits" data-i18n="clear_edits"></button>
+      <button class="btn" id="csv" data-i18n="export_csv"></button>
+    </div>
+  </div>
+  <p class="tip" id="tip"></p>
+  <div class="table-wrap" id="tableWrap">
+    <table>
+      <thead id="thead"></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <p class="foot" data-i18n="foot"></p>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ------------------------------------------------------------------ */
+/* Constants & translations                                            */
+/* ------------------------------------------------------------------ */
+const DEFAULTS = { amount: 500000, interest: 6.66, count: 240 };
+const MAX_COUNT = 50 * 12;
+const CURRENCIES = { pln: "PLN", eur: "€", usd: "$", gbp: "£" };
+
+const STRINGS = {
+  title: { pl: "Kalkulator kredytowy", en: "Loan calculator" },
+  subtitle: {
+    pl: "Oszacuj wysokość rat i kosztów kredytu. Policz oszczędności przy nadpłacaniu.",
+    en: "Estimate the amount of installments and loan costs. Calculate savings when overpaying.",
+  },
+  amount: { pl: "Kwota", en: "Amount" },
+  interest: { pl: "Oprocentowanie kredytu", en: "Interest rate" },
+  count: { pl: "Ilość rat", en: "Installments" },
+  description: {
+    pl: "Kredyt na {amount}, oprocentowany na {interest}%, zaciągnięty na {years} {years_word}.",
+    en: "A loan of {amount}, with an interest rate of {interest}%, taken out for {years} {years_word}.",
+  },
+  year: { pl: "rok", en: "year" },
+  years: { pl: "lat", en: "years" },
+  "2-4_years": { pl: "lata", en: "years" },
+  year_part: { pl: "roku", en: "year" },
+  payment_type: { pl: "Rodzaj rat", en: "Payments type" },
+  fixed: { pl: "Stałe", en: "Fixed" },
+  decreasing: { pl: "Malejące", en: "Decreasing" },
+  overpayment_effect: { pl: "Skutek nadpłacania", en: "Overpayment effect" },
+  lower: { pl: "Obniżenie raty", en: "Lower installment" },
+  shorter: { pl: "Skrócenie okresu spłaty", en: "Shorter repayment period" },
+  start: { pl: "Pierwsza rata (opcjonalnie)", en: "First installment (optional)" },
+  start_hint: { pl: "Pokaże daty w harmonogramie", en: "Shows dates in the schedule" },
+  arrows_hint: { pl: "↑/↓ zmienia o 5 000, z Shift o 50 000", en: "↑/↓ changes by 5,000, with Shift by 50,000" },
+  monthly_rate: { pl: "miesięcznie {r}%", en: "{r}% monthly" },
+  schedule: { pl: "Harmonogram spłat", en: "Repayment schedule" },
+  share: { pl: "Kopiuj link", en: "Copy link" },
+  copied: { pl: "Skopiowano link do schowka", en: "Link copied to clipboard" },
+  copy_failed: { pl: "Nie udało się skopiować — link jest w pasku adresu", en: "Could not copy — the link is in the address bar" },
+  theme_auto: { pl: "Motyw: auto", en: "Theme: auto" },
+  theme_light: { pl: "Motyw: jasny", en: "Theme: light" },
+  theme_dark: { pl: "Motyw: ciemny", en: "Theme: dark" },
+  view_monthly: { pl: "Miesięcznie", en: "Monthly" },
+  view_yearly: { pl: "Rocznie", en: "Yearly" },
+  clear_edits: { pl: "Wyczyść nadpłaty", en: "Clear overpayments" },
+  clear_confirm: { pl: "Usunąć wszystkie własne raty i nadpłaty ({n})?", en: "Remove all own installments and overpayments ({n})?" },
+  export_csv: { pl: "Eksport CSV", en: "Export CSV" },
+  tip: {
+    pl: "Wpisana własna rata lub nadpłata obowiązuje także w kolejnych miesiącach – aż do następnej zmiany. Wpisz 0, by ją zakończyć; wyczyść pole (×), by wrócić do wartości z poprzedniego miesiąca. Enter / ↑ / ↓ przechodzą między wierszami.",
+    en: "An own installment or overpayment you enter also applies to the following months – until the next change. Enter 0 to stop it; clear the field (×) to go back to the previous month's value. Enter / ↑ / ↓ move between rows.",
+  },
+  tip_yearly: {
+    pl: "Widok roczny sumuje wpłaty z każdego roku. Własne raty i nadpłaty edytujesz w widoku miesięcznym.",
+    en: "The yearly view sums up each year's payments. Edit own installments and overpayments in the monthly view.",
+  },
+  // cards
+  card_installment_fixed: { pl: "Miesięczna rata", en: "Monthly installment" },
+  card_installment_decr: { pl: "Pierwsza rata", en: "First installment" },
+  card_installment_sub_last: { pl: "ostatnia: {v}", en: "last: {v}" },
+  card_installment_sub_changes: { pl: "zmienia się po nadpłatach", en: "changes after overpayments" },
+  card_total: { pl: "Suma wpłat", en: "Paid in total" },
+  card_total_sub: { pl: "{count_txt}", en: "{count_txt}" },
+  card_interest: { pl: "Odsetki", en: "Interest" },
+  card_interest_sub: { pl: "{p}% pożyczonych pieniędzy", en: "{p}% of loaned money" },
+  card_savings: { pl: "Oszczędność dzięki nadpłatom", en: "Savings from overpayments" },
+  card_savings_sub: { pl: "{p}% pożyczonych pieniędzy{shorter}", en: "{p}% of loaned amount{shorter}" },
+  card_savings_shorter: { pl: " · krócej o {m}", en: " · {m} shorter" },
+  card_savings_none: { pl: "Brak nadpłat", en: "No overpayments" },
+  card_savings_none_sub: { pl: "Wpisz je w harmonogramie poniżej", en: "Enter them in the schedule below" },
+  paid_in: { pl: "spłacony w {n} {word}", en: "paid in {n} {word}" },
+  ending: { pl: ", ostatnia rata {d}", en: ", last installment {d}" },
+  inst_1: { pl: "racie", en: "installment" },
+  inst_n: { pl: "ratach", en: "installments" },
+  total: {
+    pl: "Suma wpłat: {total}, w tym odsetki: {interest} ({percent}% pożyczonych pieniędzy), kredyt spłacony w {count} {word}.{diff}",
+    en: "Paid in total: {total}, including interest: {interest} ({percent}% of loaned money), paid in {count} {word}.{diff}",
+  },
+  diff_txt: {
+    pl: " Z powodu nadpłacania oszczędzono {diff} względem domyślnego harmonogramu ({percent}% pożyczonych pieniędzy).",
+    en: " Savings due to overpayments: {diff} ({percent}% of loaned amount).",
+  },
+  // charts
+  chart_balance: { pl: "Kapitał pozostały do spłaty", en: "Outstanding capital" },
+  chart_structure_y: { pl: "Struktura wpłat w kolejnych latach", en: "Payment structure by year" },
+  chart_structure_m: { pl: "Struktura kolejnych wpłat", en: "Payment structure by month" },
+  s_actual: { pl: "Z nadpłatami", en: "With overpayments" },
+  s_balance: { pl: "Pozostało", en: "Remaining" },
+  s_base: { pl: "Bez nadpłat", en: "Without overpayments" },
+  s_capital: { pl: "Kapitał", en: "Capital" },
+  s_interest: { pl: "Odsetki", en: "Interest" },
+  s_sum: { pl: "Razem", en: "Total" },
+  month_n: { pl: "Rata {n}", en: "Installment {n}" },
+  year_n: { pl: "Rok {n}", en: "Year {n}" },
+  // table
+  "no.": { pl: "Nr", en: "No." },
+  "no._help": { pl: "Numer raty", en: "Installment number" },
+  year_col: { pl: "Rok", en: "Year" },
+  year_col_help: { pl: "Kolejny rok spłaty (12 rat)", en: "Repayment year (12 installments)" },
+  installment: { pl: "Rata wyliczona", en: "Installment (calculated)" },
+  installment_help: { pl: "Rata wyliczona wg harmonogramu banku", en: "Installment calculated in the bank's schedule" },
+  own_installment: { pl: "Własna rata", en: "Own installment" },
+  own_installment_help: {
+    pl: "Podaj swoją ratę (będzie uwzględniona, jeśli wyższa od wyliczonej)",
+    en: "Enter your installment (it will be taken into account if it is higher than the calculated one)",
+  },
+  overpayment: { pl: "Nadpłata", en: "Overpayment" },
+  overpayment_help: {
+    pl: "Podaj swoją nadpłatę (będzie dodana do wyliczonej raty)",
+    en: "Enter your overpayment (it will be added to the calculated installment)",
+  },
+  actual_payment: { pl: "Wpłata", en: "Payment" },
+  actual_payment_help: { pl: "Wysokość wpłaty uwzględniająca własne nadpłaty/raty", en: "Payment amount including own overpayment/installment" },
+  capital_part: { pl: "Cz. kapitałowa", en: "Capital pt." },
+  capital_part_help: { pl: "Część kapitałowa w danej racie", en: "Capital portion of a given installment" },
+  interest_part: { pl: "Cz. odsetkowa", en: "Interest pt." },
+  interest_part_help: { pl: "Część odsetkowa w danej racie", en: "Interest portion of a given installment" },
+  paid_off: { pl: "Spłacono", en: "Paid off" },
+  paid_off_help: { pl: "Kapitał spłacony", en: "Paid off capital" },
+  remaining: { pl: "Pozostało", en: "Remaining" },
+  remaining_help: { pl: "Kapitał pozostały do spłaty", en: "Outstanding capital" },
+  clear_cell: { pl: "Wyczyść (wróć do wartości z poprzedniego miesiąca)", en: "Clear (go back to previous month's value)" },
+  no_data: { pl: "Podaj kwotę, oprocentowanie i liczbę rat.", en: "Enter the amount, interest rate and number of installments." },
+  months_1: { pl: "miesiąc", en: "month" },
+  months_few: { pl: "miesiące", en: "months" },
+  months_many: { pl: "miesięcy", en: "months" },
+  foot: {
+    pl: "Wyliczenia mają charakter poglądowy – bank może zaokrąglać raty i odsetki inaczej. Stan kalkulatora zapisuje się w adresie strony.",
+    en: "Calculations are indicative – your bank may round installments and interest differently. The calculator state is saved in the page address.",
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* State                                                               */
+/* ------------------------------------------------------------------ */
+// Default language follows the browser: Polish for "pl*", English otherwise.
+// An explicit ?l= in the URL overrides it.
+const DEFAULT_LANG = (() => {
+  try {
+    const langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+    return /^pl\b/i.test(langs[0] || "") ? "pl" : "en";
+  } catch (_) { return "pl"; }
+})();
+
+const state = {
+  lang: DEFAULT_LANG,
+  curr: "pln",
+  amount: DEFAULTS.amount,
+  interest: DEFAULTS.interest,
+  count: DEFAULTS.count,
+  type: "fixed",
+  effect: "lower",
+  start: "",          // "YYYY-MM" or ""
+  edits: {},          // { rowIndex: { p?: number, o?: number } }
+  view: "monthly",
+};
+
+const t = (key) => (STRINGS[key] ? STRINGS[key][state.lang] : key);
+const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : `{${k}}`));
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ------------------------------------------------------------------ */
+/* Formatting                                                          */
+/* ------------------------------------------------------------------ */
+const NBSP = " ";
+function fmtNum(x, digits = 2) {
+  const neg = x < 0;
+  let [int, dec] = Math.abs(x).toFixed(digits).split(".");
+  const sep = state.lang === "pl" ? NBSP : ",";
+  int = int.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  const out = dec !== undefined ? int + (state.lang === "pl" ? "," : ".") + dec : int;
+  return (neg ? "−" : "") + out;
+}
+function money(x, digits = 2) {
+  const c = CURRENCIES[state.curr];
+  const n = fmtNum(x, digits);
+  if (state.lang === "pl" || state.curr === "pln") return n + NBSP + c;
+  return c + n;
+}
+function compactMoney(x) {
+  const n = new Intl.NumberFormat(state.lang === "pl" ? "pl-PL" : "en-GB", { notation: "compact", maximumFractionDigits: 1 }).format(x);
+  const c = CURRENCIES[state.curr];
+  if (state.lang === "pl" || state.curr === "pln") return n;
+  return c + n;
+}
+function fmtYears(y) {
+  let out = fmtNum(y, 1);
+  if (out.endsWith("0")) out = out.slice(0, -2);
+  return out;
+}
+function yearsWord(y) {
+  if (state.lang !== "pl") return y === 1 ? t("year") : t("years");
+  if (y === 1) return t("year");
+  if (y < 1) return t("year_part");
+  if (y !== Math.floor(y)) return t("year_part");
+  if (y > 1 && y <= 4) return t("2-4_years");
+  if (y > 4 && y <= 21) return t("years");
+  if ("234".includes(String(y).slice(-1))) return t("2-4_years");
+  return t("years");
+}
+function plural(n, one, few, many) {
+  if (state.lang !== "pl") return n === 1 ? one : many;
+  if (n === 1) return one;
+  const d = n % 10, dd = n % 100;
+  if (d >= 2 && d <= 4 && !(dd >= 12 && dd <= 14)) return few;
+  return many;
+}
+function monthsTxt(n) {
+  return n + NBSP + plural(n, t("months_1"), t("months_few"), t("months_many"));
+}
+function instWord(n) { return n === 1 ? t("inst_1") : t("inst_n"); }
+
+function parseNum(s) {
+  if (typeof s !== "string") return NaN;
+  s = s.replace(/[\s ]/g, "").replace(",", ".");
+  if (s === "" || !/^-?\d*\.?\d*$/.test(s) || s === "." || s === "-") return NaN;
+  return parseFloat(s);
+}
+function monthDate(i) {
+  if (!state.start) return null;
+  const m = /^(\d{4})-(\d{2})$/.exec(state.start);
+  if (!m) return null;
+  return new Date(+m[1], +m[2] - 1 + i, 1);
+}
+function fmtDate(d) {
+  if (!d) return "";
+  return new Intl.DateTimeFormat(state.lang === "pl" ? "pl-PL" : "en-GB", { month: "short", year: "numeric" }).format(d);
+}
+
+/* ------------------------------------------------------------------ */
+/* Calculations                                                        */
+/* ------------------------------------------------------------------ */
+function annuity(principal, r, n) {
+  if (n <= 0) return principal * (1 + r);
+  if (!r) return principal / n;
+  const q = Math.pow(1 + r, n);
+  return principal * (r * q) / (q - 1);
+}
+
+/**
+ * Builds the repayment schedule.
+ * edits: { rowIndex: { p: own installment, o: overpayment } } – values are
+ * "sticky": they apply to every following row until the next edit.
+ */
+function buildSchedule({ amount, interest, count, type, effect }, edits) {
+  const rows = [];
+  if (!(amount > 0) || !(count >= 1) || !(interest >= 0)) return rows;
+  const r = interest / 100 / 12;
+  const fixed = type === "fixed";
+  const shorter = effect === "shorter";
+  const basePayment = annuity(amount, r, count);
+  const baseCapital = amount / count;
+  let left = amount, paid = 0, cp = 0, co = 0;
+
+  for (let i = 0; left >= 0.005 && i < MAX_COUNT * 2; i++) {
+    const interestPart = left * r;
+    const remainingN = count - i;
+    let payment;
+    if (fixed) payment = shorter ? basePayment : annuity(left, r, remainingN);
+    else payment = (shorter ? baseCapital : left / Math.max(remainingN, 1)) + interestPart;
+    const due = left + interestPart;
+    payment = Math.min(payment, due);
+
+    const e = edits[i];
+    const pExplicit = !!e && e.p !== undefined;
+    const oExplicit = !!e && e.o !== undefined;
+    if (pExplicit) cp = e.p;
+    if (oExplicit) co = e.o;
+
+    const actual = Math.min(Math.max(payment, cp, payment + co), due);
+    const capital = actual - interestPart;
+    paid += capital;
+    left -= capital;
+    if (left < 0.005) left = 0;
+
+    rows.push({ i, payment, cp, co, pExplicit, oExplicit, actual, capital, interest: interestPart, paid, left });
+  }
+  return rows;
+}
+
+function totals(rows) {
+  let total = 0, interest = 0;
+  for (const r of rows) { total += r.actual; interest += r.interest; }
+  return { total, interest, count: rows.length };
+}
+
+/* ------------------------------------------------------------------ */
+/* URL state (compatible with the Streamlit version's query params)    */
+/* ------------------------------------------------------------------ */
+function readURL() {
+  const q = new URLSearchParams(location.search);
+  if (q.get("l") in { pl: 1, en: 1 }) state.lang = q.get("l");
+  if (q.get("c") in CURRENCIES) state.curr = q.get("c");
+  const a = parseFloat(q.get("a")); if (a >= 0) state.amount = Math.round(a * 100) / 100;
+  const i = parseFloat(q.get("i")); if (i >= 0) state.interest = i;
+  const r = parseInt(q.get("r"), 10); if (r >= 1) state.count = Math.min(r, MAX_COUNT);
+  state.type = q.get("t") === "d" ? "decreasing" : "fixed";
+  state.effect = q.get("e") === "s" ? "shorter" : "lower";
+  if (/^\d{4}-\d{2}$/.test(q.get("d") || "")) state.start = q.get("d");
+  if (q.get("v") === "y") state.view = "yearly";
+  for (const [k, v] of q.entries()) {
+    const m = /^([po])(\d+)$/.exec(k);
+    if (!m) continue;
+    const val = parseFloat(v);
+    if (!(val >= 0)) continue;
+    (state.edits[+m[2]] ||= {})[m[1]] = val;
+  }
+}
+let urlTimer = null;
+function writeURL() {
+  clearTimeout(urlTimer);
+  urlTimer = setTimeout(() => {
+    const q = new URLSearchParams();
+    if (state.lang !== DEFAULT_LANG) q.set("l", state.lang);
+    if (state.curr !== "pln") q.set("c", state.curr);
+    const a = Math.round(state.amount * 100) / 100;
+    if (a !== DEFAULTS.amount) q.set("a", String(a));
+    const i = Math.round(state.interest * 1000) / 1000;
+    if (i !== DEFAULTS.interest) q.set("i", String(i));
+    if (state.count !== DEFAULTS.count) q.set("r", String(state.count));
+    if (state.type === "decreasing") q.set("t", "d");
+    if (state.effect === "shorter") q.set("e", "s");
+    if (state.start) q.set("d", state.start);
+    if (state.view === "yearly") q.set("v", "y");
+    const keys = Object.keys(state.edits).map(Number).sort((x, y) => x - y);
+    for (const k of keys) {
+      const e = state.edits[k];
+      if (e.p !== undefined) q.set("p" + k, String(e.p));
+      if (e.o !== undefined) q.set("o" + k, String(e.o));
+    }
+    const qs = q.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+  }, 150);
+}
+
+/* ------------------------------------------------------------------ */
+/* Rendering                                                           */
+/* ------------------------------------------------------------------ */
+let current = { rows: [], base: [] };
+
+function renderStatic() {
+  document.documentElement.lang = state.lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $("amountUnit").textContent = CURRENCIES[state.curr];
+  $("viewMonthly").setAttribute("aria-pressed", state.view === "monthly");
+  $("viewYearly").setAttribute("aria-pressed", state.view === "yearly");
+  $("tip").textContent = state.view === "monthly" ? t("tip") : t("tip_yearly");
+}
+
+function renderHints() {
+  const y = state.count / 12;
+  $("countHint").textContent = state.count >= 1 ? `= ${fmtYears(y)} ${yearsWord(y)}` : "";
+  $("interestHint").textContent = state.interest >= 0 ? fill(t("monthly_rate"), { r: fmtNum(state.interest / 12, 3) }) : "";
+}
+
+function recompute() {
+  const params = { amount: state.amount, interest: state.interest, count: state.count, type: state.type, effect: state.effect };
+  current.rows = buildSchedule(params, state.edits);
+  current.base = buildSchedule(params, {});
+}
+
+function renderDescription() {
+  const y = state.count / 12;
+  $("desc").textContent = fill(t("description"), {
+    amount: money(state.amount),
+    interest: fmtNum(state.interest),
+    years: fmtYears(y),
+    years_word: yearsWord(y),
+  });
+}
+
+function renderCards() {
+  const { rows, base } = current;
+  const el = $("cards");
+  if (!rows.length) { el.innerHTML = ""; $("summary").textContent = ""; return; }
+  const tot = totals(rows), bt = totals(base);
+  const diff = bt.total - tot.total;
+  const hasSavings = diff > 0.005;
+  const pct = (v) => fmtNum(state.amount ? (v / state.amount) * 100 : 0);
+  const first = rows[0].payment;
+  const last = rows[rows.length - 1];
+  const lastDate = monthDate(rows.length - 1);
+
+  let instKey, instSub;
+  if (state.type === "fixed") {
+    instKey = "card_installment_fixed";
+    const changes = state.effect === "lower" && rows.some((r) => Math.abs(r.payment - first) > 0.01 && r !== last);
+    instSub = changes ? t("card_installment_sub_changes") : fill(t("card_installment_sub_last"), { v: money(last.payment) });
+  } else {
+    instKey = "card_installment_decr";
+    instSub = fill(t("card_installment_sub_last"), { v: money(last.payment) });
+  }
+
+  const totalSub = fill(t("paid_in"), { n: tot.count, word: instWord(tot.count) }) +
+    (lastDate ? fill(t("ending"), { d: fmtDate(lastDate) }) : "");
+  const monthsSaved = base.length - rows.length;
+  const savingsCard = hasSavings
+    ? `<div class="card good"><div class="k">${esc(t("card_savings"))}</div><div class="v">${esc(money(diff))}</div>
+       <div class="s">${esc(fill(t("card_savings_sub"), { p: pct(diff), shorter: monthsSaved > 0 ? fill(t("card_savings_shorter"), { m: monthsTxt(monthsSaved) }) : "" }))}</div></div>`
+    : `<div class="card dim"><div class="k">${esc(t("card_savings"))}</div><div class="v">${esc(t("card_savings_none"))}</div>
+       <div class="s">${esc(t("card_savings_none_sub"))}</div></div>`;
+
+  el.innerHTML = `
+    <div class="card"><div class="k">${esc(t(instKey))}</div><div class="v">${esc(money(first))}</div><div class="s">${esc(instSub)}</div></div>
+    <div class="card"><div class="k">${esc(t("card_total"))}</div><div class="v">${esc(money(tot.total))}</div><div class="s">${esc(totalSub)}</div></div>
+    <div class="card"><div class="k">${esc(t("card_interest"))}</div><div class="v">${esc(money(tot.interest))}</div><div class="s">${esc(fill(t("card_interest_sub"), { p: pct(tot.interest) }))}</div></div>
+    ${savingsCard}`;
+
+  $("summary").textContent = fill(t("total"), {
+    total: money(tot.total), interest: money(tot.interest), percent: pct(tot.interest),
+    count: tot.count, word: instWord(tot.count),
+    diff: hasSavings ? fill(t("diff_txt"), { diff: money(diff), percent: pct(diff) }) : "",
+  });
+}
+
+/* ---------- table ---------- */
+function columns() {
+  if (state.view === "yearly") {
+    return [
+      ["year_col", "year_col_help"], ["actual_payment", "actual_payment_help"],
+      ["capital_part", "capital_part_help"], ["interest_part", "interest_part_help"],
+      ["paid_off", "paid_off_help"], ["remaining", "remaining_help"],
+    ];
+  }
+  return [
+    ["no.", "no._help"], ["installment", "installment_help"], ["own_installment", "own_installment_help"],
+    ["overpayment", "overpayment_help"], ["actual_payment", "actual_payment_help"],
+    ["capital_part", "capital_part_help"], ["interest_part", "interest_part_help"],
+    ["paid_off", "paid_off_help"], ["remaining", "remaining_help"],
+  ];
+}
+
+function inputCell(row, field) {
+  const explicit = field === "p" ? row.pExplicit : row.oExplicit;
+  const value = field === "p" ? row.cp : row.co;
+  const shown = explicit ? fmtNum(value) : "";
+  const ph = !explicit && value > 0 ? fmtNum(value) : "";
+  return `<td class="ed"><div class="cell"><input data-row="${row.i}" data-f="${field}" class="${explicit ? "explicit" : ""}"
+    value="${shown}" placeholder="${ph}" inputmode="decimal" autocomplete="off" aria-label="${esc(t(field === "p" ? "own_installment" : "overpayment"))} ${row.i + 1}"><button
+    class="x${explicit ? " on" : ""}" data-row="${row.i}" data-f="${field}" title="${esc(t("clear_cell"))}" tabindex="-1" aria-label="${esc(t("clear_cell"))}">×</button></div></td>`;
+}
+
+function renderTable() {
+  const cols = columns();
+  const editable = new Set(["own_installment", "overpayment"]);
+  $("thead").innerHTML = "<tr>" + cols.map(([k, h]) =>
+    `<th title="${esc(t(h))}"${editable.has(k) ? ' class="ed-h"' : ""}>${esc(t(k))}</th>`).join("") + "</tr>";
+  const tb = $("tbody");
+  const { rows } = current;
+  if (!rows.length) {
+    tb.innerHTML = `<tr><td colspan="${cols.length}" class="empty">${esc(t("no_data"))}</td></tr>`;
+    return;
+  }
+  const m = (x) => money(x);
+  const parts = [];
+  if (state.view === "monthly") {
+    for (const r of rows) {
+      const d = monthDate(r.i);
+      const boosted = r.actual - r.payment > 0.005;
+      parts.push(`<tr class="${d ? (d.getMonth() === 11 ? "year-end" : "") : ((r.i + 1) % 12 === 0 ? "year-end" : "")}">
+        <td class="num-col">${r.i + 1}${d ? `<small>${esc(fmtDate(d))}</small>` : ""}</td>
+        <td>${m(r.payment)}</td>${inputCell(r, "p")}${inputCell(r, "o")}
+        <td class="strong${boosted ? " changed" : ""}">${m(r.actual)}</td>
+        <td>${m(r.capital)}</td><td>${m(r.interest)}</td><td>${m(r.paid)}</td><td>${m(r.left)}</td></tr>`);
+    }
+  } else {
+    for (const y of yearlyBuckets(rows, 12)) {
+      parts.push(`<tr><td class="num-col">${y.n}${y.label ? `<small>${esc(y.label)}</small>` : ""}</td>
+        <td class="strong">${m(y.actual)}</td><td>${m(y.capital)}</td><td>${m(y.interest)}</td><td>${m(y.paid)}</td><td>${m(y.left)}</td></tr>`);
+    }
+  }
+  tb.innerHTML = parts.join("");
+}
+
+function yearlyBuckets(rows, size) {
+  const out = [];
+  for (let s = 0; s < rows.length; s += size) {
+    const chunk = rows.slice(s, s + size);
+    const b = { n: out.length + 1, actual: 0, capital: 0, interest: 0, from: s, to: s + chunk.length - 1 };
+    for (const r of chunk) { b.actual += r.actual; b.capital += r.capital; b.interest += r.interest; }
+    const lastR = chunk[chunk.length - 1];
+    b.paid = lastR.paid; b.left = lastR.left;
+    const d1 = monthDate(b.from), d2 = monthDate(b.to);
+    b.label = d1 ? (size === 1 ? fmtDate(d1) : `${fmtDate(d1)} – ${fmtDate(d2)}`) : "";
+    out.push(b);
+  }
+  return out;
+}
+
+/* ---------- charts (hand-rolled SVG) ---------- */
+const SVGNS = "http://www.w3.org/2000/svg";
+function niceTicks(max, target = 4) {
+  if (max <= 0) return [0];
+  const raw = max / target;
+  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map((s) => s * mag).find((s) => s >= raw) || raw;
+  const ticks = [];
+  for (let v = 0; v <= max + step * 0.001; v += step) ticks.push(v);
+  if (ticks[ticks.length - 1] < max) ticks.push(ticks[ticks.length - 1] + step);
+  return ticks;
+}
+function chartFrame(svg) {
+  const w = Math.max(svg.clientWidth || 500, 260);
+  const h = svg.clientHeight || 240;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+  return { w, h, pad: { l: 52, r: 10, t: 8, b: 24 } };
+}
+function yAxis(f, ticks, y) {
+  let s = '<g class="grid">';
+  for (const v of ticks) s += `<line x1="${f.pad.l}" x2="${f.w - f.pad.r}" y1="${y(v)}" y2="${y(v)}"/>`;
+  s += '</g><g class="axis">';
+  for (const v of ticks) s += `<text x="${f.pad.l - 6}" y="${y(v) + 4}" text-anchor="end">${esc(compactMoney(v))}</text>`;
+  return s + "</g>";
+}
+function xLabels(f, n, x, labelFor, maxLabels) {
+  const step = Math.max(1, Math.ceil(n / maxLabels));
+  let s = '<g class="axis">';
+  for (let i = 0; i < n; i += step) s += `<text x="${x(i)}" y="${f.h - 6}" text-anchor="middle">${esc(labelFor(i))}</text>`;
+  return s + "</g>";
+}
+function placeTooltip(chartEl, tip, px, py) {
+  tip.style.display = "block";
+  const cw = chartEl.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+  let left = px + 14;
+  if (left + tw > cw - 4) left = px - tw - 14;
+  if (left < 4) left = 4;
+  let top = py - th / 2;
+  top = Math.max(4, Math.min(top, chartEl.clientHeight - th - 4));
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+
+function renderBalanceChart() {
+  const chartEl = $("chartBalance");
+  const svg = chartEl.querySelector("svg");
+  const tip = chartEl.querySelector(".tooltip");
+  const { rows, base } = current;
+  const showBase = base.length && (base.length !== rows.length || Math.abs(totals(base).total - totals(rows).total) > 0.005);
+  $("legendBalance").innerHTML = showBase
+    ? `<span><i style="background:var(--c-capital)"></i>${esc(t("s_actual"))}</span><span><i class="dash"></i>${esc(t("s_base"))}</span>`
+    : "";
+  if (!rows.length) { svg.innerHTML = ""; return; }
+  const f = chartFrame(svg);
+  const n = Math.max(base.length, rows.length) + 1; // points: 0..n-1 (start balance + after each)
+  const x = (i) => f.pad.l + (i / (n - 1)) * (f.w - f.pad.l - f.pad.r);
+  const ticks = niceTicks(state.amount);
+  const ymax = ticks[ticks.length - 1];
+  const y = (v) => f.pad.t + (1 - v / ymax) * (f.h - f.pad.t - f.pad.b);
+  const pts = (rs) => [[x(0), y(state.amount)], ...rs.map((r, k) => [x(k + 1), y(r.left)])];
+  const path = (p) => "M" + p.map(([a, b]) => `${a.toFixed(1)},${b.toFixed(1)}`).join("L");
+  const pa = pts(rows);
+  const yearsN = Math.ceil((n - 1) / 12);
+  const labelFor = (i) => {
+    const d = monthDate(i);
+    return d ? String(d.getFullYear()) : (state.lang === "pl" ? `${i / 12} r.` : `Y${i / 12}`);
+  };
+  let s = yAxis(f, ticks, y);
+  // x labels on year boundaries
+  s += '<g class="axis">';
+  const yStep = Math.max(1, Math.ceil(yearsN / Math.max(2, Math.floor((f.w - 70) / 56))));
+  for (let k = 0; k * 12 <= n - 1; k += yStep) {
+    if (k === 0 && !monthDate(0)) continue;
+    s += `<text x="${x(k * 12)}" y="${f.h - 6}" text-anchor="middle">${esc(labelFor(k * 12))}</text>`;
+  }
+  s += "</g>";
+  s += `<path class="a-actual" d="${path(pa)}L${x(pa.length - 1)},${y(0)}L${x(0)},${y(0)}Z"/>`;
+  if (showBase) s += `<path class="l-base" d="${path(pts(base))}"/>`;
+  s += `<path class="l-actual" d="${path(pa)}"/>`;
+  s += `<line class="baseline-axis" x1="${f.pad.l}" x2="${f.w - f.pad.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  s += `<g class="hover" style="display:none"><line class="crosshair" y1="${f.pad.t}" y2="${y(0)}"/>
+        ${showBase ? '<circle class="dot base" r="4.5"/>' : ""}<circle class="dot actual" r="4.5"/></g>`;
+  s += `<rect x="${f.pad.l}" y="0" width="${f.w - f.pad.l - f.pad.r}" height="${f.h}" fill="transparent" class="hit"/>`;
+  svg.innerHTML = s;
+
+  const hover = svg.querySelector(".hover");
+  const hit = svg.querySelector(".hit");
+  const move = (ev) => {
+    const rect = svg.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * f.w;
+    let i = Math.round(((px - f.pad.l) / (f.w - f.pad.l - f.pad.r)) * (n - 1));
+    i = Math.max(1, Math.min(n - 1, i));
+    const la = i <= rows.length ? rows[i - 1].left : 0;
+    const lb = i <= base.length ? base[i - 1].left : 0;
+    hover.style.display = "";
+    hover.querySelector(".crosshair").setAttribute("x1", x(i));
+    hover.querySelector(".crosshair").setAttribute("x2", x(i));
+    const da = hover.querySelector(".dot.actual"); da.setAttribute("cx", x(i)); da.setAttribute("cy", y(la));
+    const db = hover.querySelector(".dot.base"); if (db) { db.setAttribute("cx", x(i)); db.setAttribute("cy", y(lb)); }
+    const d = monthDate(i - 1);
+    tip.innerHTML = `<div class="t">${esc(fill(t("month_n"), { n: i }))}${d ? " · " + esc(fmtDate(d)) : ""}</div>
+      <div class="r"><span><i style="background:var(--c-capital)"></i>${esc(showBase ? t("s_actual") : t("s_balance"))}</span><span>${esc(money(la))}</span></div>
+      ${showBase ? `<div class="r"><span><i style="background:var(--c-base)"></i>${esc(t("s_base"))}</span><span>${esc(money(lb))}</span></div>` : ""}`;
+    const cr = chartEl.getBoundingClientRect();
+    placeTooltip(chartEl, tip, rect.left - cr.left + (x(i) / f.w) * rect.width, rect.top - cr.top + (y(la) / f.h) * rect.height);
+  };
+  const leave = () => { hover.style.display = "none"; tip.style.display = "none"; };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerdown", move);
+  hit.addEventListener("pointerleave", leave);
+}
+
+function roundedTopRect(x, y, w, h, r) {
+  if (h <= 0 || w <= 0) return "";
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+
+function renderStructureChart() {
+  const chartEl = $("chartStructure");
+  const svg = chartEl.querySelector("svg");
+  const tip = chartEl.querySelector(".tooltip");
+  const { rows } = current;
+  const monthly = rows.length <= 36;
+  $("structureTitle").textContent = t(monthly ? "chart_structure_m" : "chart_structure_y");
+  $("legendStructure").innerHTML = `<span><i class="sq" style="background:var(--c-capital)"></i>${esc(t("s_capital"))}</span>
+    <span><i class="sq" style="background:var(--c-interest)"></i>${esc(t("s_interest"))}</span>`;
+  if (!rows.length) { svg.innerHTML = ""; return; }
+  const f = chartFrame(svg);
+  const buckets = yearlyBuckets(rows, monthly ? 1 : 12);
+  const maxV = Math.max(...buckets.map((b) => b.actual));
+  const ticks = niceTicks(maxV);
+  const ymax = ticks[ticks.length - 1];
+  const plotW = f.w - f.pad.l - f.pad.r;
+  const slot = plotW / buckets.length;
+  const bw = Math.max(1, Math.min(slot * 0.72, 38));
+  const y = (v) => f.pad.t + (1 - v / ymax) * (f.h - f.pad.t - f.pad.b);
+  const y0 = y(0);
+  const gap = bw >= 6 ? 2 : 0;
+  let s = yAxis(f, ticks, y);
+  s += xLabels(f, buckets.length, (i) => f.pad.l + slot * (i + 0.5), (i) => {
+    const d = monthDate(buckets[i].from);
+    if (monthly) return d ? fmtDate(d) : String(i + 1);
+    return d ? String(d.getFullYear()) : String(i + 1);
+  }, Math.max(2, Math.floor(plotW / (monthly && monthDate(0) ? 64 : 40))));
+  s += '<g class="bars">';
+  buckets.forEach((b, i) => {
+    const bx = f.pad.l + slot * (i + 0.5) - bw / 2;
+    const hc = y0 - y(b.capital);
+    const hi = y0 - y(b.interest);
+    // capital at the bottom, interest on top; 2px surface gap between, rounded data end on top
+    const capTop = y0 - hc;
+    const intH = Math.max(0, hi - gap);
+    s += `<g class="bar-group" data-i="${i}">`;
+    if (intH > 0.5) {
+      s += `<rect class="b-capital" x="${bx}" y="${capTop}" width="${bw}" height="${hc}"/>`;
+      s += `<path class="b-interest" d="${roundedTopRect(bx, capTop - gap - intH, bw, intH, 4)}"/>`;
+    } else {
+      s += `<path class="b-capital" d="${roundedTopRect(bx, capTop, bw, hc, 4)}"/>`;
+    }
+    s += `<rect class="bar-hit" x="${f.pad.l + slot * i}" y="${f.pad.t}" width="${slot}" height="${y0 - f.pad.t}"/></g>`;
+  });
+  s += `</g><line class="baseline-axis" x1="${f.pad.l}" x2="${f.w - f.pad.r}" y1="${y0}" y2="${y0}"/>`;
+  svg.innerHTML = s;
+
+  svg.querySelectorAll(".bar-group").forEach((g) => {
+    const show = (ev) => {
+      svg.querySelectorAll(".bar-group.hover").forEach((o) => o.classList.remove("hover"));
+      g.classList.add("hover");
+      const b = buckets[+g.dataset.i];
+      const title = monthly ? fill(t("month_n"), { n: b.n }) : fill(t("year_n"), { n: b.n });
+      tip.innerHTML = `<div class="t">${esc(title)}${b.label ? " · " + esc(b.label) : ""}</div>
+        <div class="r"><span><i style="background:var(--c-capital)"></i>${esc(t("s_capital"))}</span><span>${esc(money(b.capital))}</span></div>
+        <div class="r"><span><i style="background:var(--c-interest)"></i>${esc(t("s_interest"))}</span><span>${esc(money(b.interest))}</span></div>
+        <div class="r"><span>${esc(t("s_sum"))}</span><span><b>${esc(money(b.actual))}</b></span></div>`;
+      const cr = chartEl.getBoundingClientRect();
+      placeTooltip(chartEl, tip, ev.clientX - cr.left, ev.clientY - cr.top);
+    };
+    g.addEventListener("pointermove", show);
+    g.addEventListener("pointerdown", show);
+    g.addEventListener("pointerleave", () => { g.classList.remove("hover"); tip.style.display = "none"; });
+  });
+}
+
+function renderCharts() { renderBalanceChart(); renderStructureChart(); }
+
+/* ---------- orchestrate ---------- */
+function renderAll({ table = true } = {}) {
+  recompute();
+  renderHints();
+  renderDescription();
+  renderCards();
+  renderCharts();
+  if (table) renderTableKeepFocus();
+  $("clearEdits").disabled = Object.keys(state.edits).length === 0;
+  writeURL();
+}
+
+function renderTableKeepFocus() {
+  const a = document.activeElement;
+  let key = null, sel = null;
+  if (a && a.tagName === "INPUT" && a.dataset.row !== undefined) {
+    key = [a.dataset.row, a.dataset.f];
+    sel = [a.selectionStart, a.selectionEnd];
+  }
+  const wrap = $("tableWrap");
+  const sc = wrap.scrollTop;
+  renderTable();
+  wrap.scrollTop = sc;
+  if (key) {
+    const el = $("tbody").querySelector(`input[data-row="${key[0]}"][data-f="${key[1]}"]`);
+    if (el) { el.focus({ preventScroll: true }); try { el.select(); } catch (_) {} }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Events                                                              */
+/* ------------------------------------------------------------------ */
+function setEdit(row, field, value) {
+  const e = state.edits[row] || {};
+  if (value === undefined) delete e[field]; else e[field] = value;
+  if (Object.keys(e).length) state.edits[row] = e; else delete state.edits[row];
+}
+
+function bindNumberInput(id, { key, step, bigStep, min, max, int, digits }) {
+  const el = $(id);
+  const show = () => { el.value = int ? String(state[key]) : fmtNum(state[key], digits).replace(/ /g, " "); };
+  show();
+  el._show = show;
+  el.addEventListener("input", () => {
+    let v = parseNum(el.value);
+    const ok = !isNaN(v) && v >= min && v <= max && (!int || Number.isInteger(v));
+    el.classList.toggle("invalid", !ok && el.value.trim() !== "");
+    if (!ok) return;
+    state[key] = v;
+    renderAll();
+  });
+  el.addEventListener("blur", () => { el.classList.remove("invalid"); show(); });
+  el.addEventListener("keydown", (ev) => {
+    if (ev.key !== "ArrowUp" && ev.key !== "ArrowDown") return;
+    ev.preventDefault();
+    const s = ev.shiftKey ? bigStep : step;
+    let v = state[key] + (ev.key === "ArrowUp" ? s : -s);
+    v = Math.round(v / s) * s; // snap to step grid
+    v = Math.max(min, Math.min(max, +v.toFixed(4)));
+    state[key] = v;
+    show();
+    renderAll();
+  });
+}
+
+function init() {
+  readURL();
+  try {
+    const th = localStorage.getItem("loan-calc-theme");
+    if (th === "light" || th === "dark") { document.documentElement.dataset.theme = th; $("theme").value = th; }
+  } catch (_) {}
+
+  $("lang").value = state.lang;
+  $("curr").value = state.curr;
+  $("type").value = state.type;
+  $("effect").value = state.effect;
+  $("start").value = state.start;
+
+  bindNumberInput("amount", { key: "amount", step: 5000, bigStep: 50000, min: 0, max: 1e12, digits: 2 });
+  bindNumberInput("interest", { key: "interest", step: 0.01, bigStep: 0.25, min: 0, max: 100, digits: 2 });
+  bindNumberInput("count", { key: "count", step: 12, bigStep: 60, min: 1, max: MAX_COUNT, int: true });
+  // count: ↑/↓ by 1 is often handy, so make plain arrows step by 12 (a year) and Alt by 1
+  $("count").addEventListener("keydown", (ev) => {
+    if (ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
+      ev.stopImmediatePropagation(); ev.preventDefault();
+      state.count = Math.max(1, Math.min(MAX_COUNT, state.count + (ev.key === "ArrowUp" ? 1 : -1)));
+      $("count")._show(); renderAll();
+    }
+  }, true);
+
+  const reformatInputs = () => ["amount", "interest", "count"].forEach((id) => { if (document.activeElement !== $(id)) $(id)._show(); });
+
+  $("lang").addEventListener("change", (e) => { state.lang = e.target.value; renderStatic(); reformatInputs(); renderAll(); });
+  $("curr").addEventListener("change", (e) => { state.curr = e.target.value; renderStatic(); renderAll(); });
+  $("type").addEventListener("change", (e) => { state.type = e.target.value; renderAll(); });
+  $("effect").addEventListener("change", (e) => { state.effect = e.target.value; renderAll(); });
+  $("start").addEventListener("change", (e) => {
+    const v = e.target.value.trim();
+    state.start = /^\d{4}-\d{2}$/.test(v) ? v : "";
+    renderAll();
+  });
+  $("theme").addEventListener("change", (e) => {
+    const v = e.target.value;
+    if (v === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v;
+    try { if (v === "auto") localStorage.removeItem("loan-calc-theme"); else localStorage.setItem("loan-calc-theme", v); } catch (_) {}
+    renderCharts();
+  });
+  $("viewMonthly").addEventListener("click", () => { state.view = "monthly"; renderStatic(); renderAll(); });
+  $("viewYearly").addEventListener("click", () => { state.view = "yearly"; renderStatic(); renderAll(); });
+  $("clearEdits").addEventListener("click", () => {
+    const n = Object.values(state.edits).reduce((a, e) => a + Object.keys(e).length, 0);
+    if (!n || !confirm(fill(t("clear_confirm"), { n }))) return;
+    state.edits = {};
+    renderAll();
+  });
+  $("csv").addEventListener("click", exportCSV);
+  $("share").addEventListener("click", async () => {
+    clearTimeout(urlTimer);
+    writeURL();
+    await new Promise((r) => setTimeout(r, 170));
+    try { await navigator.clipboard.writeText(location.href); toast(t("copied")); }
+    catch (_) { toast(t("copy_failed")); }
+  });
+
+  // table editing
+  const tbody = $("tbody");
+  tbody.addEventListener("change", (ev) => {
+    const el = ev.target;
+    if (el.tagName !== "INPUT") return;
+    const raw = el.value.trim();
+    const v = parseNum(raw);
+    if (raw === "") setEdit(+el.dataset.row, el.dataset.f, undefined);
+    else if (!isNaN(v) && v >= 0) setEdit(+el.dataset.row, el.dataset.f, Math.round(v * 100) / 100);
+    // defer so focus can move (Tab) before we rebuild the rows
+    setTimeout(() => renderAll(), 0);
+  });
+  tbody.addEventListener("keydown", (ev) => {
+    const el = ev.target;
+    if (el.tagName !== "INPUT") return;
+    let d = 0;
+    if (ev.key === "Enter" || ev.key === "ArrowDown") d = 1;
+    else if (ev.key === "ArrowUp") d = -1;
+    else if (ev.key === "Escape") { el.blur(); return; }
+    if (!d) return;
+    ev.preventDefault();
+    const next = tbody.querySelector(`input[data-row="${+el.dataset.row + d}"][data-f="${el.dataset.f}"]`);
+    if (next) { next.focus(); next.select(); next.scrollIntoView({ block: "nearest" }); }
+    else el.blur();
+  });
+  tbody.addEventListener("click", (ev) => {
+    const b = ev.target.closest("button.x");
+    if (!b) return;
+    setEdit(+b.dataset.row, b.dataset.f, undefined);
+    renderAll();
+  });
+
+  let rt;
+  new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(renderCharts, 60); })
+    .observe(document.querySelector(".charts"));
+
+  renderStatic();
+  renderAll();
+}
+
+function exportCSV() {
+  const pl = state.lang === "pl";
+  const sep = pl ? ";" : ",";
+  const num = (x) => { const s = x.toFixed(2); return pl ? s.replace(".", ",") : s; };
+  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const lines = [];
+  const hasDates = !!monthDate(0);
+  if (state.view === "monthly") {
+    const head = [t("no."), ...(hasDates ? [pl ? "Data" : "Date"] : []), t("installment"), t("own_installment"), t("overpayment"),
+      t("actual_payment"), t("capital_part"), t("interest_part"), t("paid_off"), t("remaining")];
+    lines.push(head.map(q).join(sep));
+    for (const r of current.rows) {
+      const d = monthDate(r.i);
+      lines.push([r.i + 1, ...(hasDates ? [q(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`)] : []),
+        num(r.payment), num(r.cp), num(r.co), num(r.actual), num(r.capital), num(r.interest), num(r.paid), num(r.left)].join(sep));
+    }
+  } else {
+    lines.push([t("year_col"), t("actual_payment"), t("capital_part"), t("interest_part"), t("paid_off"), t("remaining")].map(q).join(sep));
+    for (const b of yearlyBuckets(current.rows, 12)) lines.push([b.n, num(b.actual), num(b.capital), num(b.interest), num(b.paid), num(b.left)].join(sep));
+  }
+  const blob = new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = (pl ? "harmonogram" : "schedule") + ".csv";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+init();
+</script>
+</body>
+</html>
